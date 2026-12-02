@@ -1,14 +1,6 @@
 from collections import Counter
 
 
-Red = 0
-Orange = 1
-Yellow = 2
-Green = 3
-Blue = 4
-Violet = 5
-
-
 def color_to_value(c: str) -> int:
     match c:
         case 'r':
