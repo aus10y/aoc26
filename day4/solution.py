@@ -68,3 +68,7 @@ if __name__ == "__main__":
     total_instructions = sum(len(minimize(barcode)) for barcode in barcodes)
     print(f"Day 4 Part 1 - Total Instructions: {total_instructions}")
 
+    # Part 2
+    full_barcode = "".join(barcodes)
+    total_instructions = len(minimize(full_barcode))
+    print(f"Day 4 Part 2 - Total Instructions: {total_instructions}")
