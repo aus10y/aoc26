@@ -1,5 +1,6 @@
 import sys
 import time
+from collections import deque
 from enum import Enum
 from functools import cache
 from itertools import product
@@ -101,6 +102,40 @@ def reachable(buttons: Iterable[Tuple[Button, int, int]], presses=None) -> Set[i
     return values
 
 
+def search(buttons: list[Tuple[Button, int, int]], n=100_000) -> set[int]:
+    """
+    Explore the reachable values from a starting value of 0, for each possible
+    button press. Return the set of reachable values.
+
+    Keep track of visited (state, button) pairs. Don't explore button presses
+    that would bring the state over 9999.
+    """
+    visited: set[Tuple[int, Button]] = set()
+    values: set[int] = set()
+
+    queue: deque[Tuple[int, Tuple[Button, int, int]]] = deque()
+    queue.extend((0, b) for b in buttons)
+
+    i = 0
+    while queue and (i < n if n is not None else True):
+        i += 1
+
+        state, press = queue.popleft()
+        visited.add((state, press[0]))
+        new_state = _evaluate(state, press)
+
+        if new_state < 10_000:
+            values.add(new_state)
+            queue.extend(
+                (new_state, b) for b in buttons
+                if (new_state, b[0]) not in visited
+            )
+
+    print(f"i={i}, queue len: {len(queue)}")
+
+    return values
+
+
 if __name__ == "__main__":
     """
     # Run the given test case
@@ -121,6 +156,6 @@ if __name__ == "__main__":
 
     # Part 2
     start = time.time()
-    values = reachable(buttons, presses=10)
+    values = search(buttons, n=3_000_000)
     finish = time.time()
-    print(f"Day 5 Part 2: sum of reachable values = {sum(values)} ({(finish-start)/60})")
+    print(f"Day 5 Part 2: sum of reachable values = {sum(values)} ({finish - start})")
