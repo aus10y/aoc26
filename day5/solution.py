@@ -41,7 +41,6 @@ def parse(line: str) -> list[Tuple[Button, int, int]]:
     return buttons
 
 
-@cache
 def _evaluate(initial_state: int, button: Tuple[Button, int, int], max_val=9999) -> int:
     instruction, v0, v1 = button[0], button[1], button[2]
     match instruction:
@@ -67,14 +66,22 @@ def _evaluate(initial_state: int, button: Tuple[Button, int, int], max_val=9999)
     return state
 
 
+@cache
 def evaluate(
         initial_state: int,
-        buttons: Iterable[Tuple[Button, int, int]],
+        buttons: list[Tuple[Button, int, int]],
         max_val=9999) -> int:
-    state = initial_state
-    for button in buttons:
-        state = _evaluate(state, button, max_val=max_val)
-    return state
+
+    if len(buttons) == 0:
+        return initial_state
+    elif len(buttons) == 1:
+        return _evaluate(initial_state, buttons[0], max_val=max_val)
+    else:
+        return evaluate(
+            evaluate(initial_state, buttons[:1], max_val=max_val),
+            buttons[1:],
+            max_val=max_val
+        )
 
 
 def reachable(buttons: Iterable[Tuple[Button, int, int]], presses=None) -> Set[int]:
@@ -114,6 +121,6 @@ if __name__ == "__main__":
 
     # Part 2
     start = time.time()
-    values = reachable(buttons, presses=12)
+    values = reachable(buttons, presses=10)
     finish = time.time()
     print(f"Day 5 Part 2: sum of reachable values = {sum(values)} ({(finish-start)/60})")
